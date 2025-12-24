@@ -7,6 +7,7 @@ from src.models.city import City
 from src.models.gender import Gender
 from src.models.hobbies import Hobby
 from src.models.state import State
+from src.models.student import Student
 from src.models.subject import Subject
 
 
@@ -20,27 +21,27 @@ class RegistrationPage:
         self.browser.driver.execute_script("$('footer').remove()")
         return self
 
-    def type_first_name(self, value: str) -> RegistrationPage:
+    def _type_first_name(self, value: str) -> RegistrationPage:
         self.browser.element("#firstName").type(value)
         return self
 
-    def type_last_name(self, value: str) -> RegistrationPage:
+    def _type_last_name(self, value: str) -> RegistrationPage:
         self.browser.element("#lastName").type(value)
         return self
 
-    def type_email(self, value: str) -> RegistrationPage:
+    def _type_email(self, value: str) -> RegistrationPage:
         self.browser.element("#userEmail").type(value)
         return self
 
-    def select_gender(self, value: Gender) -> RegistrationPage:
+    def _select_gender(self, value: Gender) -> RegistrationPage:
         self.browser.all("[name=gender]").element_by(have.value(value)).element("..").click()
         return self
 
-    def type_phone_number(self, value: str) -> RegistrationPage:
+    def _type_phone_number(self, value: str) -> RegistrationPage:
         self.browser.element("#userNumber").type(value)
         return self
 
-    def set_birthdate(self, value: str) -> RegistrationPage:
+    def _set_birthdate(self, value: str) -> RegistrationPage:
         day, month, year = value.split()
         self.browser.element("#dateOfBirthInput").click()
         self.browser.element(".react-datepicker__year-select").type(f"{year}")
@@ -48,39 +49,58 @@ class RegistrationPage:
         self.browser.element(f"[aria-label*='{month} {day}st']").click()
         return self
 
-    def select_subjects(self, *args: Subject) -> RegistrationPage:
+    def _select_subjects(self, *args: Subject) -> RegistrationPage:
         for subject in args:
             self.browser.element('#subjectsInput').type(subject).press_enter()
         return self
 
-    def select_hobbies(self, *args: Hobby) -> RegistrationPage:
+    def _select_hobbies(self, *args: Hobby) -> RegistrationPage:
         for hobby in args:
             self.browser.all(".custom-checkbox").element_by(have.text(hobby)).click()
         return self
 
-    def upload_picture(self, filename: str) -> RegistrationPage:
+    def _upload_picture(self, filename: str) -> RegistrationPage:
         path = str(
             Path(__file__).parent.parent.parent.joinpath('resources', filename).absolute()
         )
         self.browser.element("#uploadPicture").send_keys(path)
         return self
 
-    def type_address(self, value: str) -> RegistrationPage:
+    def _type_address(self, value: str) -> RegistrationPage:
         self.browser.element("#currentAddress").type(value)
         return self
 
-    def select_state(self, value: State) -> RegistrationPage:
+    def _select_state(self, value: State) -> RegistrationPage:
         self.browser.element("#state").click()
         self.browser.all("[id^='react-select-3-option']").element_by(have.exact_text(value)).click()
         return self
 
-    def select_city(self, value: City) -> RegistrationPage:
+    def _select_city(self, value: City) -> RegistrationPage:
         self.browser.element("#city").click()
         self.browser.all("[id^='react-select-4-option']").element_by(have.exact_text(value)).click()
         return self
 
-    def click_on_submit(self) -> RegistrationPage:
+    def _click_on_submit(self) -> RegistrationPage:
         self.browser.element("#submit").click()
+        return self
+
+    def register_student(self, value: Student) -> RegistrationPage:
+        (
+            self
+            ._type_first_name(value.first_name)
+            ._type_last_name(value.last_name)
+            ._type_email(value.email)
+            ._select_gender(value.gender)
+            ._type_phone_number(value.phone_number)
+            ._set_birthdate(value.birthdate)
+            ._select_subjects(*value.subjects)
+            ._select_hobbies(*value.hobbies)
+            ._upload_picture(value.picture)
+            ._type_address(value.address)
+            ._select_state(value.state)
+            ._select_city(value.city)
+            ._click_on_submit()
+        )
         return self
 
     @property
